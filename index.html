@@ -74,6 +74,21 @@ function showOffline() {
 window.addEventListener('offline', showOffline);
 window.addEventListener('online', () => { if (!frame.src) location.reload(); });
 
+window.addEventListener('message', ev => {
+  if (!/\.googleusercontent\.com$|^https:\/\/script\.google\.com$/.test(ev.origin)) return;
+  const d = ev.data || {};
+  try {
+    if (d.omob === 'save' && d.token) { localStorage.setItem('omob_token', d.token); localStorage.setItem('omob_exp', String(d.exp || '')); }
+    else if (d.omob === 'clear') { localStorage.removeItem('omob_token'); localStorage.removeItem('omob_exp'); }
+    else if (d.omob === 'get') {
+      const t = localStorage.getItem('omob_token'), exp = Number(localStorage.getItem('omob_exp') || 0);
+      const ok = t && (!exp || exp > Date.now());
+      if (!ok) { localStorage.removeItem('omob_token'); localStorage.removeItem('omob_exp'); }
+      ev.source.postMessage({ omob: 'token', token: ok ? t : null, exp: ok ? exp : null }, ev.origin);
+    }
+  } catch (e) {}
+});
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
