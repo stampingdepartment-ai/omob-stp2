@@ -1,4 +1,4 @@
-const CACHE = 'omob-v2';
+const CACHE = 'omob-v3';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
